@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AURELA 1.0</title>
+  <script src="https://telegram.org"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav-inner">
+    <div class="logo" onclick="go('home')">
+      <img id="brand-logo" src="logo.jpg" alt="AURELA">
+      <span>AURELA</span>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="b-home" onclick="go('home')">Главная</button>
+      <button type="button" class="tab-btn" id="b-dep" onclick="go('dep')">Кошелёк</button>
+      <button type="button" class="tab-btn" id="b-art" onclick="go('art')">Студия</button>
+      <button type="button" class="tab-btn" id="b-mkt" onclick="go('mkt')">Аукцион</button>
+      <button type="button" class="tab-btn" id="b-prof" onclick="go('prof')">Профиль</button>
+    </div>
+    <div class="h-right">
+      <button type="button" class="theme-btn" id="theme-btn" onclick="toggleTheme()" title="Сменить тему">☀️</button>
+      <div class="wallet" onclick="go('dep')"><span id="bal">0.00</span> USDT</div>
+      <button type="button" class="ava-pill" onclick="handleTopAuth()">
+        <img id="top-ava" src="" alt="">
+        <span id="top-nick">Войти</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="section active">
+    <span class="eyebrow">Официальная платформа • Edition 1/1</span>
+    <h1 class="hero-title">Первая коллекция цифрового искусства AURELA.</h1>
+    <div class="editorial-card">
+      <div>
+        <span class="badge-1of1">Релиз Aurela 1.0</span>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:8px;">30 ноября 2026</div>
+        <div style="font-size:0.78rem; color:var(--gold); margin-top:4px;">Сеть TON & USDT</div>
+      </div>
+      <div>
+        <h2 style="font-size:1.65rem; margin-bottom:8px;">Старт платформы Aurela 1.0</h2>
+        <p style="color:var(--muted); font-size:0.9rem;">Официальный запуск галереи. Стартовые лоты <strong>Genesis 1/1</strong> выпущены самой платформой <strong>@AURELA</strong> по начальной цене. Каждая последующая сделка и перепродажа фиксируется в реальном времени.</p>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      <span class="eyebrow">Генезис-коллекция платформы</span>
+      <h2 style="font-size:1.75rem;">Первые работы @AURELA (1/1)</h2>
+    </div>
+    <div class="scroll-row" id="top-grid"></div>
+  </section>
+
+  <section id="dep" class="section">
+    <span class="eyebrow">Обменный терминал AURELA Pay</span>
+    <h1 class="hero-title">Покупка и пополнение USDT</h1>
+    <div class="card-box">
+      <div class="fg"><label>Способ оплаты</label><select id="pay-method" onchange="updCryptoCalc()"><option value="CARD">Банковская карта РФ (СБП / МИР) → USDT</option><option value="TG">Telegram Wallet (TON / USDT)</option><option value="CHAIN">Криптоперевод по адресу (TRC-20 / TON)</option></select></div>
+      <div class="fg"><label>Сеть получения</label><select id="net" onchange="updAddr()"><option value="TON">TON Network (Комиссия сети: 0.05 USDT)</option><option value="TRC">TRON TRC-20 (Комиссия сети: 1.00 USDT)</option><option value="ERC">Ethereum ERC-20 (Комиссия сети: 3.50 USDT)</option></select></div>
+      <div class="fg"><label>Ваш депозитный адрес</label><div class="addr" id="w-addr">UQD4x8K9mP2vL7nR5wQ1zX8cV3bN6mK901234</div></div>
+      <div class="fg"><label>Сумма зачисления (USDT)</label><input type="number" id="dep-sum" value="50" min="5" oninput="updCryptoCalc()"><div id="fiat-rate" style="font-size:0.78rem; color:var(--gold); margin-top:6px;">К оплате: 3 928 ₽ (Рыночный курс: 1 USDT = 78.55 ₽)</div></div>
+      <button type="button" class="btn-primary" id="pay-btn" onclick="processCryptoBuy()">Оплатить и зачислить USDT</button>
+      <div style="margin-top:24px; border-top:1px solid var(--border); padding-top:16px;"><label>Реестр транзакций текущего аккаунта</label><table class="sales-tbl"><thead><tr><th>TXID / Метод</th><th>Сумма</th><th>Статус</th></tr></thead><tbody id="tx-tbody"></tbody></table></div>
+    </div>
+  </section>
+  <section id="art" class="section">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+      <div><span class="eyebrow">Минтинг Edition 1/1</span><h1 class="hero-title" style="margin:0;">Мастерская художника</h1></div>
+      <button type="button" class="t-btn" style="flex:none; padding:9px 16px;" onclick="toggleFullStudio()">На весь экран</button>
+    </div>
+    <div class="studio" id="studio-wrap">
+      <div class="c-viewport"><canvas id="cv" class="art-cv" width="660" height="480"></canvas></div>
+      <div class="tools">
+        <div class="t-row" style="justify-content:space-between; align-items:center;"><span style="font-size:0.7rem; color:var(--gold); text-transform:uppercase; font-weight:700;">Инструменты</span><button type="button" class="t-btn" id="fs-btn" style="flex:none; padding:4px 10px;" onclick="toggleFullStudio()">Весь экран</button></div>
+        <div class="t-grid">
+          <button type="button" class="t-btn active" id="m-pen" onclick="setTool('pen')">Кисть</button>
+          <button type="button" class="t-btn" id="m-hand" onclick="setTool('hand')">Рука</button>
+          <button type="button" class="t-btn" id="m-fill" onclick="setTool('fill')">Заливка</button>
+          <button type="button" class="t-btn" id="m-ers" onclick="setTool('ers')">Ластик</button>
+          <button type="button" class="t-btn" id="m-line" onclick="setTool('line')">Линия</button>
+          <button type="button" class="t-btn" id="m-rect" onclick="setTool('rect')">Квадрат</button>
+          <button type="button" class="t-btn" id="m-circ" onclick="setTool('circ')">Круг</button>
+          <button type="button" class="t-btn" onclick="undo()">Назад</button>
+          <button type="button" class="t-btn" onclick="clearAll()">Очистить</button>
+        </div>
+        <div class="t-row">
+          <div style="flex:1;"><label>Цвет</label><input type="color" id="col" value="#e5c158" style="height:32px; padding:1px;"></div>
+          <div style="flex:1;"><label>Кисть</label><select id="b-type" style="padding:6px; font-size:0.76rem;"><option value="round">Обычная</option><option value="calligraphy">Перо</option><option value="spray">Аэрозоль</option></select></div>
+        </div>
+        <div><label><span id="sz-label">Ширина кисти</span>: <span id="sz-v">5</span> пикс.</label><input type="range" id="sz" min="1" max="50" value="5" oninput="updSize(this.value)"></div>
+        <div class="t-row"><button type="button" class="t-btn" onclick="setZoom(-0.2)">Лупа −</button><button type="button" class="t-btn" onclick="resetZoom()">100%</button><button type="button" class="t-btn" onclick="setZoom(0.2)">Лупа +</button></div>
+        <div class="t-row"><button type="button" class="t-btn" onclick="setBg('#141414')">Чёрный фон</button><button type="button" class="t-btn" onclick="setBg('#ffffff')">Белый фон</button></div>
+        <div class="fg" style="margin:0;"><label>Название картины (1/1)</label><input type="text" id="title" placeholder="Например: Золотой рассвет"></div>
+        <div class="fg" style="margin:0;"><label>Описание работы</label><textarea id="art-desc" rows="2" placeholder="Идея, техника исполнения..."></textarea></div>
+        <div class="fg" style="margin:0;"><label>Стартовая цена (USDT)</label><input type="number" id="price" value="25" min="1"></div>
+        <button type="button" class="btn-primary" onclick="sell()">Создать 1/1 и выставить</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="mkt" class="section">
+    <span class="eyebrow">Реальные торги Edition 1/1</span>
+    <h1 class="hero-title">Аукцион 1/1 картин</h1>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="prof" class="section">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+      <div><span class="eyebrow">Управление аккаунтом и витриной</span><h1 class="hero-title" style="margin:0;">Кабинет автора</h1></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="t-btn" style="flex:none; padding:9px 12px;" onclick="exportBackup()">Бэкап (.json)</button>
+        <button type="button" class="t-btn" style="flex:none; padding:9px 12px;" onclick="openAuthModal()">Сменить аккаунт</button>
+        <button type="button" class="t-btn" style="flex:none; padding:9px 12px;" onclick="logoutAccount()">Выйти</button>
+      </div>
+    </div>
+    <div class="prof-banner">
+      <img id="prof-ava-preview" class="prof-ava" src="" alt="Avatar">
+      <div style="flex:1; min-width:220px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><h2 id="prof-disp-nick" style="font-size:1.7rem;">@User</h2><span id="founder-badge" class="badge-1of1" style="display:none;">Создатель AURELA ✓</span></div>
+        <p id="prof-disp-bio" style="color:var(--muted); font-size:0.86rem; margin-top:4px;"></p>
+      </div>
+    </div>
+    <div class="card-box" style="max-width:100%; margin-bottom:32px;">
+      <h3 style="margin-bottom:14px; font-size:1.2rem;">Кастомизация профиля</h3>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+        <div class="fg"><label>Никнейм</label><input type="text" id="set-nick" placeholder="Ваш ник"></div>
+        <div class="fg"><label>Пароль</label><input type="password" id="set-pass" placeholder="Минимум 4 символа"></div>
+        <div class="fg"><label>Аватарка (загрузить фото)</label><input type="file" id="set-ava-file" accept="image/*" onchange="uploadAvatar(this)"></div>
+      </div>
+      <div class="fg"><label>Описание профиля</label><textarea id="set-bio" rows="2" placeholder="Расскажите о себе..."></textarea></div>
+      <button type="button" class="btn-primary" onclick="saveProfile()">Сохранить настройки аккаунта</button>
+    </div>
+    <span class="eyebrow">Все созданные и купленные вами работы</span>
+    <h2 style="font-size:1.65rem; margin-bottom:16px;">Мои 1/1 работы и Витрина (<span id="inv-count">0</span>)</h2>
+    <div class="grid" id="inv-grid"></div>
+  </section>
+</main>
+
+<div class="modal-bg" id="auth-modal">
+  <div class="modal-box" style="max-width:420px;">
+    <button type="button" class="close-x" onclick="closeModal('auth-modal')">×</button>
+    <span class="eyebrow">Система аккаунтов AURELA</span>
+    <h2 style="font-size:1.6rem; margin-bottom:12px;">Вход или Регистрация</h2>
+    <div class="fg"><label>Никнейм</label><input type="text" id="auth-nick" placeholder="Введите ник"></div>
+    <div class="fg"><label>Пароль</label><input type="password" id="auth-pass" placeholder="Введите пароль"></div>
+    <div class="fg"><label>Код создателя (необязательно)</label><input type="password" id="auth-secret" placeholder="Только для основателя платформы"></div>
+    <button type="button" class="btn-primary" onclick="submitAuth()">Войти / Создать аккаунт</button>
+    <div id="saved-accs-box" style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px; display:none;"><label>Быстрый вход в сохранённые аккаунты</label><div id="saved-accs-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="stats-modal">
+  <div class="modal-box">
+    <button type="button" class="close-x" onclick="closeModal('stats-modal')">×</button>
+    <span class="badge-1of1">Edition 1 of 1</span>
+    <h2 id="st-title" style="font-size:1.6rem; margin-top:6px;">Название</h2>
+    <div id="st-author" style="color:var(--gold); font-size:0.82rem; margin-bottom:8px;">Автор</div>
+    <p id="st-desc" style="color:var(--muted); font-size:0.82rem; margin-bottom:14px;">Описание</p>
+    <canvas id="chart-cv" width="460" height="135" style="width:100%; background:#08080c; border:1px solid var(--border); border-radius:6px;"></canvas>
+    <table class="sales-tbl"><thead><tr><th>Дата</th><th>Операция</th><th>Цена</th><th>Статус</th></tr></thead><tbody id="st-tbody"></tbody></table>
+  </div>
+</div>
+
+<div class="modal-bg" id="pub-prof-modal">
+  <div class="modal-box" style="max-width:620px;">
+    <button type="button" class="close-x" onclick="closeModal('pub-prof-modal')">×</button>
+    <div style="display:flex; gap:16px; align-items:center; margin-bottom:16px;">
+      <img id="pub-ava" class="prof-ava" style="width:68px; height:68px;" src="" alt="">
+      <div><span class="eyebrow">Профиль автора</span><h2 id="pub-nick" style="font-size:1.6rem;">@Author</h2><p id="pub-bio" style="color:var(--muted); font-size:0.82rem;"></p></div>
+    </div>
+    <h3 style="font-size:1.1rem; margin-bottom:12px; color:var(--gold);">Работы на витрине</h3>
+    <div class="grid" id="pub-showcase-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));"></div>
+  </div>
+</div>
+  <script src="script.js"></script>
+</body>
+</html>
